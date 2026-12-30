@@ -139,7 +139,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
       <button class="voll" id="senden" type="button">Senden</button>
       <div id="fertig" hidden>
         <p><b>Bitte noch in deinem E-Mail-Programm auf „Senden“ klicken.</b> Erst dann ist die Bestellung abgeschickt.</p>
-        <p>Es hat sich keine E-Mail geöffnet? Dann kopier den Text und füg ihn selbst in eine E-Mail ein<span id="an"></span>.</p>
+        <p>Es hat sich keine E-Mail geöffnet? Dann kopier den Text, füg ihn selbst in eine E-Mail ein und schicke sie <span id="an">ab</span>.</p>
         <textarea id="mailtext" readonly aria-label="Text der Bestellung"></textarea>
         <button id="kopieren" type="button">Text kopieren</button>
       </div>
@@ -333,7 +333,7 @@ function mail() {
 $("senden").addEventListener("click", () => {
   const m = mail();
   $("mailtext").value = (EMPFAENGER ? "An: " + EMPFAENGER + "\n" : "") + "Betreff: " + m.betreff + "\n\n" + m.text;
-  $("an").textContent = EMPFAENGER ? " an " + EMPFAENGER : "";
+  $("an").textContent = EMPFAENGER ? "an " + EMPFAENGER : "ab";
   $("kopieren").textContent = "Text kopieren";
   $("fertig").hidden = false;
   $("fertig").scrollIntoView({block: "nearest"});
