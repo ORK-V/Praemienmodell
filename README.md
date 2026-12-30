@@ -25,6 +25,7 @@ Alles steht in der Datei `index.html`, im Abschnitt **HIER ANPASSEN**:
 | Was | Wo |
 |---|---|
 | Empfänger der Bestellungen | `EMPFAENGER` |
+| Höchste Punktezahl im Startformular | `MAX_PUNKTE` |
 | Punkte eines Artikels | `punkte:` beim Artikel |
 | Name oder Zusatztext | `name:` und `info:` |
 | Größen | `groesse:`, weglassen wenn keine nötig ist |

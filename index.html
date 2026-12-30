@@ -102,7 +102,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
         <label>Vorname<input id="vorname" autocomplete="given-name"></label>
         <label>Nachname<input id="nachname" autocomplete="family-name"></label>
       </div>
-      <label>Dienstnummer<input id="dienstnummer" autocomplete="off"></label>
+      <label>Dienstnummer<input id="dienstnummer" inputmode="numeric" autocomplete="off"></label>
       <label>Verfügbare Punkte lt. Mail<input id="punkte" inputmode="numeric" autocomplete="off" maxlength="5"></label>
       <p class="fehler" id="datenfehler" role="alert"></p>
       <button class="voll">Zu den Artikeln</button>
@@ -152,6 +152,9 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
 
 // E-Mail-Adresse, an die die Bestellungen gehen, z. B. "name@beispiel.at"
 const EMPFAENGER = "michael.hrach@v.roteskreuz.at";
+
+// Höchste Punktezahl, die eingetragen werden kann
+const MAX_PUNKTE = 300;
 
 // Artikel, die Nummern ergeben sich aus der Reihenfolge.
 // punkte: null = wird angezeigt, ist aber nicht bestellbar.
@@ -275,13 +278,19 @@ function zeigen() {
 }
 function geaendert() { $("fertig").hidden = true; merken(); zeigen(); }
 
+const gueltig = (f, w) => f === "punkte" ? /^\d+$/.test(w) && +w >= 1 && +w <= MAX_PUNKTE : f === "dienstnummer" ? /^\d+$/.test(w) : !!w;
+$("dienstnummer").addEventListener("input", e => { const w = e.target.value, z = w.replace(/\D/g, ""); if (w !== z) e.target.value = z; });
 $("daten").addEventListener("submit", e => {
   e.preventDefault();
   const w = Object.fromEntries(FELDER.map(f => [f, $(f).value.trim().replace(/\s+/g, " ")]));
-  const falsch = FELDER.filter(f => f === "punkte" ? !/^\d+$/.test(w.punkte) || +w.punkte < 1 : !w[f]);
+  const falsch = FELDER.filter(f => !gueltig(f, w[f]));
   FELDER.forEach(f => $(f).setAttribute("aria-invalid", falsch.includes(f)));
   if (falsch.length) {
-    $("datenfehler").textContent = falsch[0] === "punkte" ? "Bitte deine Punkte als ganze Zahl eintragen, z. B. 240." : "Bitte alle Felder ausfüllen.";
+    const f = falsch[0];
+    $("datenfehler").textContent = !w[f] ? "Bitte alle Felder ausfüllen."
+      : f === "dienstnummer" ? "Die Dienstnummer darf nur aus Ziffern bestehen."
+      : +w.punkte > MAX_PUNKTE ? `Es sind höchstens ${MAX_PUNKTE} Punkte möglich.`
+      : `Bitte deine Punkte als ganze Zahl von 1 bis ${MAX_PUNKTE} eintragen.`;
     $(falsch[0]).focus(); return;
   }
   $("datenfehler").textContent = "";
@@ -340,7 +349,7 @@ $("kopieren").addEventListener("click", async () => {
 try {
   const alt = JSON.parse(sessionStorage.getItem("praemienshop"));
   if (alt && alt.person) {
-    person = alt.person; drin = alt.drin;
+    person = alt.person; drin = alt.drin && FELDER.every(f => gueltig(f, String(person[f])));
     korb = alt.korb.filter(z => artikel(z.id) && artikel(z.id).punkte !== null);
     FELDER.forEach(f => $(f).value = person[f]);
   }
